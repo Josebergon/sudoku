@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sudoku">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#F1EFE9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141518" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Sudoku para jugar sin conexión.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Sudoku</title>
+</head>
+<body>
+  <!-- Iconos: una sola familia, trazo 1,75 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.5 13.5 4 9l4.5-4.5"/><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+      <symbol id="i-erase" viewBox="0 0 24 24"><path d="M9 20h11"/><path d="m4.6 14.6 9.2-9.2a1.6 1.6 0 0 1 2.3 0l3.5 3.5a1.6 1.6 0 0 1 0 2.3L11 19.8H8.1l-3.5-3a1.6 1.6 0 0 1 0-2.2Z"/><path d="m9.2 10 5.8 5.8"/></symbol>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="m15.5 4.5 4 4L9 19l-5 1 1-5Z"/><path d="m13 7 4 4"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1.3-4.3L15.6 5.4a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7L8.3 18.7Z"/><path d="m5.3 15.7 3 3"/><path d="M4 20l1.8-.5"/></symbol>
+      <symbol id="i-hint" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    </defs>
+  </svg>
+
+  <main id="app">
+    <!-- INICIO -->
+    <section class="view view-home" id="view-home" hidden>
+      <header class="masthead">
+        <p class="masthead-date" id="home-date"></p>
+        <h1 class="masthead-title">Sudoku</h1>
+        <p class="masthead-streak" id="home-streak"></p>
+      </header>
+
+      <div id="home-continue"></div>
+
+      <section class="block" aria-labelledby="h-daily">
+        <h2 class="block-title" id="h-daily">Reto del día</h2>
+        <button class="row" id="btn-daily" type="button">
+          <span class="row-main">
+            <span class="row-label" id="daily-label">Sudoku del día</span>
+            <span class="row-sub" id="daily-sub"></span>
+          </span>
+          <span class="row-end" id="daily-end"></span>
+        </button>
+      </section>
+
+      <section class="block" aria-labelledby="h-new">
+        <h2 class="block-title" id="h-new">Partida nueva</h2>
+        <ul class="rows" id="level-list"></ul>
+      </section>
+
+      <nav class="home-links" aria-label="Más">
+        <button class="link" type="button" data-go="stats">Estadísticas</button>
+        <button class="link" type="button" data-go="settings">Ajustes</button>
+      </nav>
+
+      <p class="offline-status" id="offline-status" aria-live="polite"></p>
+    </section>
+
+    <!-- PARTIDA -->
+    <section class="view view-game" id="view-game" hidden>
+      <header class="game-bar">
+        <button class="bar-btn" type="button" data-go="home" aria-label="Volver al inicio">
+          <svg class="ic"><use href="#i-back"/></svg><span>Inicio</span>
+        </button>
+        <p class="game-meta">
+          <span id="game-level"></span>
+          <span class="game-mistakes" id="game-mistakes"></span>
+        </p>
+        <button class="bar-btn bar-timer" type="button" id="btn-pause" aria-label="Pausar">
+          <span class="timer" id="game-timer">0:00</span><svg class="ic"><use href="#i-pause"/></svg>
+        </button>
+      </header>
+
+      <div class="board-wrap">
+        <div class="board" id="board" aria-label="Tablero"></div>
+        <div class="pause-cover" id="pause-cover" hidden>
+          <p class="pause-title">En pausa</p>
+          <p class="pause-sub" id="pause-sub"></p>
+          <button class="btn btn-primary" type="button" id="btn-resume">Seguir</button>
+        </div>
+      </div>
+
+      <p class="hint-line" id="hint-line" aria-live="polite"></p>
+
+      <div class="tools">
+        <button class="tool" type="button" id="tool-undo"><svg class="ic"><use href="#i-undo"/></svg><span>Deshacer</span></button>
+        <button class="tool" type="button" id="tool-erase"><svg class="ic"><use href="#i-erase"/></svg><span>Borrar</span></button>
+        <div class="instrument" role="group" aria-label="Instrumento">
+          <button class="instr instr-pen" type="button" id="instr-pen" aria-pressed="true"><svg class="ic"><use href="#i-pen"/></svg><span>Bolígrafo</span></button>
+          <button class="instr instr-pencil" type="button" id="instr-pencil" aria-pressed="false"><svg class="ic"><use href="#i-pencil"/></svg><span>Lápiz</span></button>
+        </div>
+        <button class="tool" type="button" id="tool-hint"><svg class="ic"><use href="#i-hint"/></svg><span>Pista</span></button>
+      </div>
+
+      <div class="keypad" id="keypad" aria-label="Números"></div>
+    </section>
+
+    <!-- ESTADÍSTICAS -->
+    <section class="view view-sub" id="view-stats" hidden>
+      <header class="sub-bar">
+        <button class="bar-btn" type="button" data-go="home" aria-label="Volver al inicio">
+          <svg class="ic"><use href="#i-back"/></svg><span>Inicio</span>
+        </button>
+      </header>
+      <h1 class="sub-title">Estadísticas</h1>
+      <div id="stats-body"></div>
+    </section>
+
+    <!-- AJUSTES -->
+    <section class="view view-sub" id="view-settings" hidden>
+      <header class="sub-bar">
+        <button class="bar-btn" type="button" data-go="home" aria-label="Volver al inicio">
+          <svg class="ic"><use href="#i-back"/></svg><span>Inicio</span>
+        </button>
+      </header>
+      <h1 class="sub-title">Ajustes</h1>
+
+      <section class="block">
+        <h2 class="block-title">Ayudas</h2>
+        <label class="setting">
+          <span class="setting-text">Marcar errores al momento<small>Si lo apagas, el tablero no te avisa: juegas como en papel.</small></span>
+          <input type="checkbox" role="switch" data-setting="showErrors">
+        </label>
+        <label class="setting">
+          <span class="setting-text">Resaltar números iguales<small>Al elegir una casilla se subrayan el resto de ese número y sus notas.</small></span>
+          <input type="checkbox" role="switch" data-setting="highlightSame">
+        </label>
+        <label class="setting">
+          <span class="setting-text">Borrar notas al escribir<small>Al poner un número a bolígrafo, se quita de las notas de su fila, columna y caja.</small></span>
+          <input type="checkbox" role="switch" data-setting="autoClearNotes">
+        </label>
+      </section>
+
+      <section class="block">
+        <h2 class="block-title" id="h-theme">Aspecto</h2>
+        <div class="segmented" role="radiogroup" aria-labelledby="h-theme">
+          <label><input type="radio" name="theme" value="auto"><span>Automático</span></label>
+          <label><input type="radio" name="theme" value="light"><span>Claro</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>Oscuro</span></label>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2 class="block-title">Datos</h2>
+        <p class="setting-note" id="settings-offline"></p>
+        <button class="btn btn-danger" type="button" id="btn-reset">Borrar estadísticas</button>
+      </section>
+    </section>
+  </main>
+
+  <dialog class="sheet" id="dlg-confirm">
+    <form method="dialog">
+      <h2 class="sheet-title" id="confirm-title"></h2>
+      <p class="sheet-body" id="confirm-body"></p>
+      <div class="sheet-actions">
+        <button class="btn" value="cancel" type="submit">Cancelar</button>
+        <button class="btn btn-primary" value="ok" type="submit" id="confirm-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="sheet" id="dlg-win">
+    <form method="dialog">
+      <p class="win-kicker" id="win-kicker"></p>
+      <h2 class="win-time" id="win-time"></h2>
+      <p class="win-record" id="win-record"></p>
+      <dl class="win-facts" id="win-facts"></dl>
+      <div class="sheet-actions">
+        <button class="btn" value="home" type="submit">Inicio</button>
+        <button class="btn btn-primary" value="again" type="submit" id="win-again"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="engine.js"></script>
+  <script src="puzzles.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
