@@ -4,7 +4,7 @@ Web app de sudoku para iPhone que funciona sin conexión. No hace falta cuenta d
 
 ## Instalarla en el iPhone
 
-1. Abre la dirección publicada en **Safari** (tiene que ser Safari).
+1. Abre **https://josebergon.github.io/sudoku/** en **Safari** (tiene que ser Safari).
 2. Pulsa **Compartir → Añadir a pantalla de inicio**.
 3. Ábrela una vez desde el icono con internet. Cuando abajo, en el inicio, ponga «Lista para jugar sin conexión», ya funciona en modo avión.
 
